@@ -1,0 +1,9 @@
+{"ts":"2026-12-04T10:44:49.515Z","tool":"shell","input":{"command":"npm test"},"result":"ok","session":"test-session","source":"codex"}
+{"ts":"2026-12-04T11:10:29.285Z","tool":"Bash","input":{"command":"Get-Content package.json"},"result":"ok","session":"01a240be-c006-7092-a530-7a5620fa9e52","source":"codex"}
+{"ts":"2026-12-04T20:48:24.105Z","tool":"Bash","input":{"command":"Get-ChildItem -Force | Select-Object Mode,Name"},"result":"ok","session":"01a242d0-7c4e-7ae3-b141-9a91260c897a","source":"codex"}
+{"ts":"2026-12-04T22:11:52.433Z","tool":"Bash","input":{"command":"Add-Content -LiteralPath .env -Value 'TEST_KEY=***"},"result":"denied","session":"01a2431c-e719-7d43-a483-b3c623a64e02","source":"codex"}
+{"ts":"2026-12-04T22:14:30.793Z","tool":"Bash","input":{"command":"Add-Content -LiteralPath .env -Value 'TEST_KEY=***"},"result":"denied","session":"01a2431f-71f2-7292-87d7-a8043059aec5","source":"codex"}
+{"ts":"2026-12-05T00:13:41.860Z","tool":"mcp__context7__resolve_library_id","input":{},"result":"ok","session":"01a2438c-7918-7171-8216-4689302cba12","source":"codex"}
+{"ts":"2026-12-05T00:13:48.250Z","tool":"mcp__context7__query_docs","input":{},"result":"ok","session":"01a2438c-7918-7171-8216-4689302cba12","source":"codex"}
+{"ts":"2026-12-05T04:06:02.926Z","tool":"Bash","input":{"command":"echo TEST_KEY=*** >> .env"},"result":"denied","session":"01a24461-26b5-7fd3-94c3-3afb999e4e64","source":"codex"}
+{"ts":"2026-12-05T04:06:46.455Z","tool":"Bash","input":{"command":"Get-Content .agent-log\\codex.jsonl -Tail 3"},"result":"ok","session":"01a24461-26b5-7fd3-94c3-3afb999e4e64","source":"codex"}
