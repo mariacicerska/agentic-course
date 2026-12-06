@@ -33,6 +33,8 @@
     ]
   },
   "include": [
+    "instrumentation.ts",
+    "instrumentation.node.ts",
     "next-env.d.ts",
     "next.config.ts",
     "vitest.config.ts",
