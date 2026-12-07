@@ -58,7 +58,7 @@ const RRF_CANDIDATES = 20;
 const BM25_K1 = 1.5;
 const BM25_B = 0.75;
 
-function decodeHtmlEntities(text: string): string {
+export function decodeHtmlEntities(text: string): string {
   const namedEntities: Record<string, string> = {
     amp: '&',
     lt: '<',
@@ -181,7 +181,7 @@ function findMatchingElement(
   return null;
 }
 
-function extractMainContent(html: string): string {
+export function extractMainContent(html: string): string {
   const selectors: Array<{
     tag: string;
     matches?: (attributes: string) => boolean;
@@ -217,7 +217,7 @@ function extractMainContent(html: string): string {
     : html;
 }
 
-function removeElements(
+export function removeElements(
   html: string,
   tagName: string,
   matchesAttributes: (attributes: string) => boolean = () => true,

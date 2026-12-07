@@ -18,6 +18,7 @@
   "doctor": "tsx scripts/doctor.ts",
   "sync-skills": "tsx scripts/sync-skills.ts",
   "log:import": "tsx scripts/transcript-to-jsonl.ts",
+  "index": "tsx scripts/build-index.ts",
   "verify": "tsx scripts/verify.ts docs/lab2/verify-input.diff"
 },
   "dependencies": {
