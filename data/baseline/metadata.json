@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-07T12:21:09.579Z",
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "provider": "Ollama local",
+  "endpoint": "http://localhost:11434/v1/messages",
+  "apiCost": 0,
+  "currency": "USD",
+  "maxTokens": 120,
+  "temperature": "not explicitly set; adapter default",
+  "timeoutMs": 180000,
+  "systemPrompt": "/no_think\nТи — помічник із програмування на Python.\nВідповідай українською мовою.\nЯкщо не знаєш відповіді або запит не стосується Python,\nчесно повідом про це. Не вигадуй інформацію.",
+  "queryCount": 23,
+  "command": "npx tsx scripts/baseline.ts",
+  "output": "data/baseline/results.jsonl"
+}

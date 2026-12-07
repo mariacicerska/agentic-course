@@ -1,0 +1,57 @@
+commit cad8a61ee2f0d4966b7a9eb2597f98b19c1ac559
+Author: mariacicerska <mariacicerska10@gmail.com>
+Date:   Sun Dec 6 22:13:54 2026 -1200
+
+    docs(lab2): record subagent reports
+
+diff --git a/docs/lab2/subagents.md b/docs/lab2/subagents.md
+new file mode 100644
+index 0000000..7d14a5c
+--- /dev/null
++++ b/docs/lab2/subagents.md
+@@ -0,0 +1,44 @@
++# Subagents — Lab 2
++
++## 1. Explorer
++
++Агент дослідив структуру репозиторію.
++
++Основні компоненти:
++- Next.js App Router: `app/`
++- API routes: `app/api/health/route.ts`, `app/api/model-roles/route.ts`, `app/api/agent/route.ts`
++- Модулі агента: `src/agent/`
++- Реєстр моделей: `src/models.ts`
++- Тести: `tests/`
++- Скрипти: `scripts/`
++- Навчальні документи: `data/python-docs/`
++
++Основний стек: Next.js, React, TypeScript, Zod, Vitest, Playwright.
++
++## 2. Spec Auditor
++
++Агент перевірив репозиторій відповідно до критеріїв приймання з `docs/lab2/spec.md`.
++
++| № | Статус | Результат |
++|---|---|---|
++| 1 | pass | У `data/python-docs/` є 11 HTML-документів. |
++| 2 | unknown | Наявність документів підтверджена, але код завантаження та індексації не знайдений. |
++| 3 | fail | Пошуковий модуль і поділ документів на фрагменти відсутні. |
++| 4 | fail | Генерація відповідей із цитуванням не реалізована. |
++| 5 | unknown | Grounded refusal не підтверджений реалізованою системою та тестами. |
++| 6 | fail | Власний MCP-сервер відсутній. |
++| 7 | fail | Немає тестів пошуку, цитування та MCP. |
++
++## 3. Висновок
++
++Корпус документів, golden-набір і baseline підготовлені.
++
++Основні компоненти, які ще потрібно реалізувати:
++- завантаження та індексація документів;
++- пошук і поділ документів на фрагменти;
++- генерація відповідей із цитуванням;
++- grounded refusal;
++- власний MCP-сервер;
++- відповідні автоматизовані тести.
++
++Вимірювані цілі з розділу 6 специфікації поки не підтверджені.
+\ No newline at end of file

@@ -1,0 +1,42 @@
+commit 2bd017009c92400e52b6676389fce53bbba2ec6e
+Author: mariacicerska <mariacicerska10@gmail.com>
+Date:   Mon Dec 7 02:43:42 2026 -1200
+
+    Complete Lab 2 documentation search assistant
+
+diff --git a/scripts/index-docs.ts b/scripts/index-docs.ts
+new file mode 100644
+index 0000000..6a22c4a
+--- /dev/null
++++ b/scripts/index-docs.ts
+@@ -0,0 +1,15 @@
++
++import { buildSearchIndex } from "../src/search/hybrid-search";
++
++async function main() {
++  console.log("Building Python documentation search index...");
++
++  const count = await buildSearchIndex();
++
++  console.log(`Indexed ${count} document chunks.`);
++}
++
++main().catch((error) => {
++  console.error("Indexing failed:", error);
++  process.exitCode = 1;
++});
+
+commit 2bd017009c92400e52b6676389fce53bbba2ec6e
+Author: mariacicerska <mariacicerska10@gmail.com>
+Date:   Mon Dec 7 02:43:42 2026 -1200
+
+    Complete Lab 2 documentation search assistant
+
+diff --git a/data/baseline/search-index.json b/data/baseline/search-index.json
+new file mode 100644
+index 0000000..164682a
+--- /dev/null
++++ b/data/baseline/search-index.json
+@@ -0,0 +1 @@
++{"model":"nomic-embed-text","chunks":[{"id":"01-appetite.html:1","title":"1. Whetting Your Appetite ¶","url":"https://docs.python.org/3/tutorial/appetite.html","text":"1. Whetting Your Appetite ¶ If you do much work on computers, eventually you find that there’s some task you’d like to automate. For example, you may wish to perform a search-and-replace over a large number of text files, or rename and rearrange a bunch of photo files in a complicated way. Perhaps you’d like to write a small custom database, or a specialized GUI application, or a simple game. If you’re a professional software developer, you may have to work with several C/C++/Java libraries but find the usual write/compile/test/re-compile cycle is too slow. Perhaps you’re writing a test suite for such a library and find writing the testing code a tedious task. Or maybe you’ve written a program that could use an extension  … [рядок обрізано; повний diff: git show 2bd0170 -- data/baseline/search-index.json]
+\ No newline at end of file
