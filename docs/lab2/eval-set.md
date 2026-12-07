@@ -102,3 +102,9 @@ npx tsx scripts/validate-golden.ts docs/lab2/golden/queries.jsonl
 SHA коміту еталонного набору буде додано після його створення.
 
 Це дозволяє використовувати незмінний набір запитів для порівняння різних версій пошукової системи.
+
+## Frozen dataset
+
+- Git commit SHA: `c0b0a9fac1282dab99db33865285492946b57b76`
+- Dataset: `docs/lab2/golden/queries.jsonl`
+- Total queries: 23
