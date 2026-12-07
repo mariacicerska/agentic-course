@@ -1,16 +1,14 @@
+
 /**
  * Прогін еталонного набору через готову систему (крок 06).
  *
  *   npx tsx scripts/eval-run.ts docs/lab2/golden/queries.jsonl
  *       ХОДИТЬ У МЕРЕЖУ. Проганяє запити, рахує метрики пошуку, пише
  *       docs/lab2/eval-run.json з порожніми verdict і baselineVerdict.
+ *       Додатково записує trace та generation у Langfuse.
  *
  *   npx tsx scripts/eval-run.ts --summary docs/lab2/eval-run.json
  *       БЕЗ МЕРЕЖІ. Читає заповнені вердикти й друкує рядки для eval-report.md.
- *
- * Зроблено копією scripts/baseline.ts: модель, провайдер, системна інструкція,
- * температура й ліміт ті самі. Змістова відмінність одна — у користувацький
- * текст додано знайдений контекст. Доказ: git diff --no-index.
  */
 
 import { readFileSync } from 'node:fs';
@@ -19,6 +17,7 @@ import {
   readFile,
   writeFile,
 } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 
 import { messagesModel } from '../src/agent/adapters';
 import { MODELS } from '../src/models';
@@ -34,6 +33,9 @@ import {
 import { formatContext } from '../src/rag/answer';
 import { extractCitationIds } from '../src/rag/cite';
 import { search } from '../src/rag/search';
+
+const require = createRequire(import.meta.url);
+const { loadEnvConfig } = require('@next/env') as typeof import('@next/env');
 
 interface GoldenQuery {
   id: string;
@@ -58,16 +60,14 @@ interface Row {
   latencyMs: number;
   status: 'success' | 'refused' | 'failed';
   error: string | null;
-  /** Заповнює РУКОЮ за правилом baseline.md. */
   verdict: Verdict | null;
-  /** Переписує РУКОЮ з таблиці baseline.md — для таблиці переходів. */
   baselineVerdict: Verdict | null;
   citationCorrect: boolean | null;
 }
 
 const MODEL = 'qwen3:4b-instruct-2507-q4_K_M';
 const BASE_URL = MODELS.local.baseUrl ?? 'http://localhost:11434';
-const OUTPUT = 'docs/lab2/eval-run.json';
+const OUTPUT = process.env.EVAL_OUTPUT ?? 'docs/lab2/eval-run.json';
 const MAX_TOKENS = 120;
 const TIMEOUT_MS = 180_000;
 const K = 5;
@@ -95,7 +95,10 @@ async function readQueries(file: string): Promise<GoldenQuery[]> {
     .map((line) => JSON.parse(line) as GoldenQuery);
 }
 
-async function run(file: string): Promise<void> {
+async function run(
+  file: string,
+  tracing: typeof import('@langfuse/tracing'),
+): Promise<void> {
   const queries = await readQueries(file);
 
   if (queries.length === 0) {
@@ -104,98 +107,172 @@ async function run(file: string): Promise<void> {
 
   const rows: Row[] = [];
 
-  for (const item of queries) {
-    const started = Date.now();
-    const outcome = await search(item.query, K);
-    const hits: Hit[] = outcome.hits.map((hit) => ({
-      docId: hit.docId,
-      chunkId: hit.chunkId,
-    }));
-    const answerable = item.must_cite.length > 0;
+  await tracing.startActiveObservation('lab2-evaluation', async (trace) => {
+    trace.update({
+      input: {
+        dataset: file,
+        model: MODEL,
+        queryCount: queries.length,
+      },
+      metadata: {
+        step: '06',
+        provider: 'ollama',
+        topK: K,
+      },
+    });
 
-    let answer = '';
-    let citedDocs: string[] = [];
-    let citationIds: string[] = [];
-    let inputTokens = 0;
-    let outputTokens = 0;
-    let status: Row['status'] = 'success';
-    let error: string | null = null;
+    for (const item of queries) {
+      const started = Date.now();
+      const outcome = await search(item.query, K);
+      const hits: Hit[] = outcome.hits.map((hit) => ({
+        docId: hit.docId,
+        chunkId: hit.chunkId,
+      }));
+      const answerable = item.must_cite.length > 0;
 
-    if (outcome.refusal.refuse) {
-      answer = 'У наданих документах немає інформації для відповіді.';
-      status = 'refused';
-    } else {
-      try {
-        const turn = await model(
-          SYSTEM_PROMPT,
-          [
-            {
-              role: 'user',
-              text: `Фрагменти документації:\n\n${formatContext(outcome.hits)}\n\nПитання: ${item.query}`,
+      let answer = '';
+      let citedDocs: string[] = [];
+      let citationIds: string[] = [];
+      let inputTokens = 0;
+      let outputTokens = 0;
+      let status: Row['status'] = 'success';
+      let error: string | null = null;
+
+      if (outcome.refusal.refuse) {
+        answer = 'У наданих документах немає інформації для відповіді.';
+        status = 'refused';
+      } else {
+        const generation = tracing.startObservation(
+          'ollama-generation',
+          {
+            model: MODEL,
+            input: [
+              { role: 'system', content: SYSTEM_PROMPT },
+              {
+                role: 'user',
+                content: `Фрагменти документації:\n\n${formatContext(outcome.hits)}\n\nПитання: ${item.query}`,
+              },
+            ],
+            modelParameters: {
+              maxTokens: MAX_TOKENS,
             },
-          ],
-          [],
+            metadata: {
+              provider: 'ollama',
+              queryId: item.id,
+            },
+          },
+          { asType: 'generation' },
         );
 
-        answer = turn.text;
-        citationIds = extractCitationIds(turn.text);
-        citedDocs = [
-          ...new Set(citationIds.map((id) => id.split('#')[0]!)),
-        ];
-        inputTokens = turn.usage.inputTokens ?? 0;
-        outputTokens = turn.usage.outputTokens ?? 0;
-      } catch (caught) {
-        status = 'failed';
-        error = caught instanceof Error ? caught.message : String(caught);
+        try {
+          const turn = await model(
+            SYSTEM_PROMPT,
+            [
+              {
+                role: 'user',
+                text: `Фрагменти документації:\n\n${formatContext(outcome.hits)}\n\nПитання: ${item.query}`,
+              },
+            ],
+            [],
+          );
+
+          answer = turn.text;
+          citationIds = extractCitationIds(turn.text);
+          citedDocs = [
+            ...new Set(citationIds.map((id) => id.split('#')[0]!)),
+          ];
+          inputTokens = turn.usage.inputTokens ?? 0;
+          outputTokens = turn.usage.outputTokens ?? 0;
+
+          generation.update({
+            output: { content: turn.text },
+            usageDetails: {
+              input: inputTokens,
+              output: outputTokens,
+              total: inputTokens + outputTokens,
+            },
+            costDetails: {
+              input: 0,
+              output: 0,
+              total: 0,
+            },
+          });
+          generation.end();
+        } catch (caught) {
+          status = 'failed';
+          error = caught instanceof Error ? caught.message : String(caught);
+
+          generation.update({
+            level: 'ERROR',
+            statusMessage: error,
+          });
+          generation.end();
+        }
       }
+
+      const row: Row = {
+        id: item.id,
+        tags: item.tags,
+        must_cite: item.must_cite,
+        hits,
+        recallAtK: answerable
+          ? recallAtK(hits, item.must_cite, K)
+          : null,
+        reciprocalRank: answerable
+          ? reciprocalRank(hits, item.must_cite, K)
+          : null,
+        answer,
+        citedDocs,
+        citationIds,
+        inputTokens,
+        outputTokens,
+        latencyMs: Date.now() - started,
+        status,
+        error,
+        verdict: null,
+        baselineVerdict: null,
+        citationCorrect: null,
+      };
+
+      rows.push(row);
+      console.log(
+        `${item.id}  recall@${K}=${row.recallAtK ?? '—'}  rr=${row.reciprocalRank ?? '—'}  status=${status}  ${row.latencyMs} ms`,
+      );
     }
 
-    const row: Row = {
-      id: item.id,
-      tags: item.tags,
-      must_cite: item.must_cite,
-      hits,
-      recallAtK: answerable
-        ? recallAtK(hits, item.must_cite, K)
-        : null,
-      reciprocalRank: answerable
-        ? reciprocalRank(hits, item.must_cite, K)
-        : null,
-      answer,
-      citedDocs,
-      citationIds,
-      inputTokens,
-      outputTokens,
-      latencyMs: Date.now() - started,
-      status,
-      error,
-      verdict: null,
-      baselineVerdict: null,
-      citationCorrect: null,
-    };
-
-    rows.push(row);
-    console.log(
-      `${item.id}  recall@${K}=${row.recallAtK ?? '—'}  rr=${row.reciprocalRank ?? '—'}  status=${status}  ${row.latencyMs} ms`,
+    await mkdir('docs/lab2', { recursive: true });
+    await writeFile(
+      OUTPUT,
+      `${JSON.stringify(
+        {
+          runAt: new Date().toISOString(),
+          k: K,
+          setFile: file,
+          model: MODEL,
+          rows,
+        },
+        null,
+        2,
+      )}\n`,
+      'utf8',
     );
-  }
 
-  await mkdir('docs/lab2', { recursive: true });
-  await writeFile(
-    OUTPUT,
-    `${JSON.stringify(
-      {
-        runAt: new Date().toISOString(),
-        k: K,
-        setFile: file,
+    trace.update({
+      output: {
+        queryCount: rows.length,
         model: MODEL,
-        rows,
+        resultFile: OUTPUT,
+        totalInputTokens: rows.reduce(
+          (sum, row) => sum + row.inputTokens,
+          0,
+        ),
+        totalOutputTokens: rows.reduce(
+          (sum, row) => sum + row.outputTokens,
+          0,
+        ),
       },
-      null,
-      2,
-    )}\n`,
-    'utf8',
-  );
+    });
+  });
 
   console.log(
     `\nЗаписано ${OUTPUT}. Далі: поставте verdict, baselineVerdict і citationCorrect рукою, потім --summary.`,
@@ -259,13 +336,55 @@ function summary(file: string): void {
   }
 }
 
-const [first, second] = process.argv.slice(2);
+async function main(): Promise<void> {
+  const [first, second] = process.argv.slice(2);
 
-if (first === '--summary') {
-  summary(second ?? OUTPUT);
-} else {
-  run(first ?? 'docs/lab2/golden/queries.jsonl').catch((error: unknown) => {
-    console.error('Помилка eval-run:', error);
-    process.exitCode = 1;
+  if (first === '--summary') {
+    summary(second ?? OUTPUT);
+    return;
+  }
+
+  loadEnvConfig(process.cwd());
+
+  const publicKey = process.env.LANGFUSE_PUBLIC_KEY;
+  const secretKey = process.env.LANGFUSE_SECRET_KEY;
+  const baseUrl = process.env.LANGFUSE_BASE_URL ?? 'https://cloud.langfuse.com';
+
+  if (!publicKey || !secretKey) {
+    throw new Error(
+      'Не налаштовані LANGFUSE_PUBLIC_KEY або LANGFUSE_SECRET_KEY у .env.local.',
+    );
+  }
+
+  const [{ NodeSDK }, { LangfuseSpanProcessor }, tracing] =
+    await Promise.all([
+      import('@opentelemetry/sdk-node'),
+      import('@langfuse/otel'),
+      import('@langfuse/tracing'),
+    ]);
+
+  const processor = new LangfuseSpanProcessor({
+    publicKey,
+    secretKey,
+    baseUrl,
+    exportMode: 'immediate',
   });
+
+  const sdk = new NodeSDK({
+    spanProcessors: [processor],
+  });
+
+  sdk.start();
+
+  try {
+    await run(first ?? 'docs/lab2/golden/queries.jsonl', tracing);
+    await processor.forceFlush();
+  } finally {
+    await sdk.shutdown();
+  }
 }
+
+main().catch((error: unknown) => {
+  console.error('Помилка eval-run:', error);
+  process.exitCode = 1;
+});
