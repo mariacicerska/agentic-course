@@ -1,0 +1,127 @@
+{
+  "updatedAt": "2026-12-08T01:55:49.802Z",
+  "k": 5,
+  "budget": {
+    "maxBranches": 8,
+    "maxTokens": 200000,
+    "maxWallMs": 1500000
+  },
+  "runs": {
+    "1": {
+      "width": 1,
+      "runAt": "2026-12-08T01:55:49.785Z",
+      "budget": {
+        "maxBranches": 1,
+        "maxTokens": 200000,
+        "maxWallMs": 1500000
+      },
+      "k": 5,
+      "workload": 23,
+      "wallMs": 1503225,
+      "sumBranchMs": 1503215,
+      "sumModelMs": 1503074,
+      "inputTokens": 21123,
+      "outputTokens": 1680,
+      "costUsd": 0,
+      "done": 14,
+      "refused": 1,
+      "failed": 0,
+      "stoppedEarly": true,
+      "ollama": {
+        "totalDurationMs": 1500382.3000000003,
+        "loadDurationMs": 4952.800000000001,
+        "promptEvalCount": 21123,
+        "promptEvalDurationMs": 218259.30000000002,
+        "evalCount": 1680,
+        "evalDurationMs": 313030.5
+      }
+    },
+    "2": {
+      "width": 2,
+      "runAt": "2026-12-08T01:54:19.836Z",
+      "budget": {
+        "maxBranches": 2,
+        "maxTokens": 200000,
+        "maxWallMs": 1500000
+      },
+      "k": 5,
+      "workload": 23,
+      "wallMs": 1286857,
+      "sumBranchMs": 2463533,
+      "sumModelMs": 2462961,
+      "inputTokens": 28488,
+      "outputTokens": 2280,
+      "costUsd": 0,
+      "done": 19,
+      "refused": 4,
+      "failed": 0,
+      "stoppedEarly": false,
+      "ollama": {
+        "totalDurationMs": 2459901.1999999997,
+        "loadDurationMs": 370.59999999999997,
+        "promptEvalCount": 28488,
+        "promptEvalDurationMs": 539346.7999999999,
+        "evalCount": 2280,
+        "evalDurationMs": 420595.5999999999
+      }
+    },
+    "4": {
+      "width": 4,
+      "runAt": "2026-12-08T00:55:32.534Z",
+      "budget": {
+        "maxBranches": 4,
+        "maxTokens": 200000,
+        "maxWallMs": 1500000
+      },
+      "k": 5,
+      "workload": 23,
+      "wallMs": 841589,
+      "sumBranchMs": 1190653,
+      "sumModelMs": 1190088,
+      "inputTokens": 11985,
+      "outputTokens": 960,
+      "costUsd": 0,
+      "done": 8,
+      "refused": 4,
+      "failed": 11,
+      "stoppedEarly": false,
+      "ollama": {
+        "totalDurationMs": 1187448.1,
+        "loadDurationMs": 242.9,
+        "promptEvalCount": 11985,
+        "promptEvalDurationMs": 21874.899999999998,
+        "evalCount": 960,
+        "evalDurationMs": 186620.40000000002
+      }
+    },
+    "8": {
+      "width": 8,
+      "runAt": "2026-12-08T01:01:50.610Z",
+      "budget": {
+        "maxBranches": 8,
+        "maxTokens": 200000,
+        "maxWallMs": 1500000
+      },
+      "k": 5,
+      "workload": 23,
+      "wallMs": 459969,
+      "sumBranchMs": 1466137,
+      "sumModelMs": 1464631,
+      "inputTokens": 14557,
+      "outputTokens": 1200,
+      "costUsd": 0,
+      "done": 10,
+      "refused": 4,
+      "failed": 9,
+      "stoppedEarly": false,
+      "ollama": {
+        "totalDurationMs": 1458537.4000000001,
+        "loadDurationMs": 1111.5000000000002,
+        "promptEvalCount": 14557,
+        "promptEvalDurationMs": 68503.29999999999,
+        "evalCount": 1200,
+        "evalDurationMs": 234963.50000000003
+      }
+    }
+  }
+}

@@ -3,10 +3,17 @@
 ## Конфігурація
 
 - Модель: `qwen3:4b-instruct-2507-q4_K_M`
-- Режим: без пошуку по документації
+- Провайдер: Ollama local
+- Endpoint: `http://localhost:11434/v1/messages`
+- Режим: без пошуку по документації — кожен запит надсилається моделі без контексту з корпусу, лише з системною інструкцією (`/no_think` + вимога чесно повідомляти про незнання)
 - Dataset: `docs/lab2/golden/queries.jsonl`
 - Dataset commit SHA: `c0b0a9fac1282dab99db33865285492946b57b76`
-- Дата: 2026-12-06
+- Дата запуску: `2026-12-07T12:21:09.579Z` (поле `date` у `data/baseline/metadata.json`)
+- Команда запуску: `npx tsx scripts/baseline.ts`
+- Результати: `data/baseline/results.jsonl`
+- Параметри генерації: `maxTokens=120`, `timeoutMs=180000`, temperature не задана явно (за замовчуванням адаптера), вартість API $0
+
+Методика відтворювана: скрипт читає всі 23 запити з `docs/lab2/golden/queries.jsonl`, послідовно надсилає кожен запит локальній моделі без документів і записує по одному JSON-обʼєкту на запит у `data/baseline/results.jsonl` разом із метаданими в `data/baseline/metadata.json`.
 
 ## Результати
 

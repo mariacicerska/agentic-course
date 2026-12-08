@@ -63,6 +63,13 @@ export function formatContext(hits: readonly SearchHit[]): string {
     .join('\n\n');
 }
 
+export function buildUserPrompt(
+  query: string,
+  hits: readonly SearchHit[],
+): string {
+  return `Фрагменти документації:\n\n${formatContext(hits)}\n\nПитання: ${query}`;
+}
+
 export async function answerWithContext(
   query: string,
   hits: readonly SearchHit[],
@@ -82,7 +89,7 @@ export async function answerWithContext(
     [
       {
         role: 'user',
-        text: `Фрагменти документації:\n\n${formatContext(hits)}\n\nПитання: ${query}`,
+        text: buildUserPrompt(query, hits),
       },
     ],
     [],

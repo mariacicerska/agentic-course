@@ -21,6 +21,16 @@ const OLLAMA_URL =
   process.env.OLLAMA_BASE_URL ??
   'http://127.0.0.1:11434';
 
+/** Стеля очікування одного запиту ембедингу: без неї fetch може чекати вічно. */
+export const EMBED_TIMEOUT_MS = 60_000;
+
+export type FetchLike = (url: string, init: RequestInit) => Promise<Response>;
+
+export interface OllamaEmbedderOptions {
+  readonly fetch?: FetchLike;
+  readonly timeoutMs?: number;
+}
+
 function assertVectors(
   vectors: unknown,
   count: number,
@@ -54,6 +64,7 @@ function assertVectors(
 export function ollamaEmbedder(
   model = 'nomic-embed-text:latest',
   dimensions = 768,
+  options?: OllamaEmbedderOptions,
 ): Embedder {
   const call = async (
     input: readonly string[],
@@ -69,15 +80,34 @@ export function ollamaEmbedder(
         : `search_query: ${text}`,
     );
 
-    const response = await fetch(`${OLLAMA_URL}/api/embed`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model,
-        input: prefixed,
-        truncate: false,
-      }),
-    });
+    const send = options?.fetch ?? fetch;
+    const timeoutMs = options?.timeoutMs ?? EMBED_TIMEOUT_MS;
+
+    let response: Response;
+
+    try {
+      response = await send(`${OLLAMA_URL}/api/embed`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: AbortSignal.timeout(timeoutMs),
+        body: JSON.stringify({
+          model,
+          input: prefixed,
+          truncate: false,
+        }),
+      });
+    } catch (error) {
+      if (
+        error instanceof Error &&
+        (error.name === 'TimeoutError' || error.name === 'AbortError')
+      ) {
+        throw new Error(
+          `Тайм-аут запиту до ${OLLAMA_URL}/api/embed: перевищено ${timeoutMs / 1000} секунд`,
+        );
+      }
+
+      throw error;
+    }
 
     if (!response.ok) {
       throw new Error(
